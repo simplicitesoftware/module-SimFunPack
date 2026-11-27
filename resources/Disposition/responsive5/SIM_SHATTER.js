@@ -96,11 +96,15 @@ window.SimShatter = (function() {
         // Visible page elements (the progress dialog must be opened after the snapshot)
         const page = Array.from(document.body.children).filter(e => !e.matches('script, style, link, template, .modal, .modal-backdrop'));
 
+        // Background of the page (body) behind the clones, not the theme variable --bs-body-bg (white on dark themes)
+        const bg = getComputedStyle(document.body).background;
+
         const { c, vertex, shards } = impact(rays, [0.1, 0.3]);
         const scrolls = [];
         const pieces = shards.map(s => {
             const piece = document.createElement('div');
             piece.className = 'shatter-piece';
+            piece.style.background = bg;
             piece.style.clipPath = `polygon(${s.pts.map(q => `${q.x.toFixed(1)}px ${q.y.toFixed(1)}px`).join(', ')})`;
             // Rotation around the shard center (on screen), pushed away from the impact
             const cx = Math.min(Math.max(s.pts.reduce((t, q) => t + q.x, 0) / s.pts.length, 0), window.innerWidth);
@@ -118,12 +122,19 @@ window.SimShatter = (function() {
         }).sort((a, b) => a.order - b.order).map(p => p.piece);
         fx.appendChild(cracks(vertex));
 
+        // Hidden until drawn: the real page stays visible meanwhile (no blank shards while their images are decoded)
+        fx.style.visibility = 'hidden';
         document.body.appendChild(fx);
         // Scroll positions once laid out
         for (const [e, top, left] of scrolls) {
             e.scrollTop = top;
             e.scrollLeft = left;
         }
+        // Images of a shard decoded (the same images in all the shards), 400ms at most
+        const imgs = Array.from(pieces[0].querySelectorAll('img')).map(i => i.decode().catch(() => { /* broken image */ }));
+        await Promise.race([Promise.all(imgs), new Promise(resolve => window.setTimeout(resolve, 400))]);
+        await new Promise(resolve => window.requestAnimationFrame(resolve));
+        fx.style.visibility = '';
 
         // The cracks are visible alone until 10%
         const n = pieces.length;
