@@ -13,6 +13,9 @@ window.SimShatter = (function() {
         return css;
     }
 
+    // Duration of the cracks propagation before the fall (ms)
+    const CRACKS_TIME = 1200;
+
     /**
      * Crack pattern of a stone impact: jagged radial cracks from a point near the center of the screen,
      * cut by irregular rings, the last ring is out of the screen
@@ -68,12 +71,17 @@ window.SimShatter = (function() {
         const rings = vertex.slice(1, -1).map(r => 'M' + r.map(p).join('L') + 'Z');
         const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
         svg.setAttribute('class', 'shatter-cracks');
-        for (const d of [...rays, ...rings]) {
+        // Propagation like a real window break: the radial cracks run from the impact one after the other,
+        // then the rings join them (CRACKS_TIME in all)
+        const add = (d, delay) => {
             const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
             path.setAttribute('d', d);
             path.setAttribute('pathLength', '1');
+            path.style.animationDelay = `${delay}ms`;
             svg.appendChild(path);
-        }
+        };
+        rays.forEach((d, i) => add(d, i * 50 + Math.random() * 30));
+        rings.forEach((d, i) => add(d, 450 + i * 150));
         return svg;
     }
 
@@ -136,7 +144,7 @@ window.SimShatter = (function() {
         await new Promise(resolve => window.requestAnimationFrame(resolve));
         fx.style.visibility = '';
 
-        // The cracks are visible alone until 10%
+        // The cracks are visible alone until they are all drawn
         const n = pieces.length;
         const start = Date.now();
         const wait = ms => new Promise(resolve => window.setTimeout(resolve, ms));
@@ -147,6 +155,8 @@ window.SimShatter = (function() {
         };
         return {
             update(prct) {
+                if (Date.now() - start < CRACKS_TIME)
+                    return;
                 const k = Math.min(n, Math.max(0, Math.round(n * (prct - 10) / 90)));
                 while (fallen < k)
                     drop();
@@ -156,7 +166,7 @@ window.SimShatter = (function() {
              * @returns Promise resolved when all the shards are out of the screen
              */
             async done() {
-                await wait(600 - (Date.now() - start)); // cracks drawn
+                await wait(CRACKS_TIME - (Date.now() - start)); // cracks drawn
                 while (fallen < n) {
                     drop();
                     await wait(50);
