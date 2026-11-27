@@ -93,7 +93,7 @@ window.SimShatter = (function() {
     async function shatter(rays = 7) {
         if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches)
             return;
-        
+
         await install();
 
         const fx = document.createElement('div');
