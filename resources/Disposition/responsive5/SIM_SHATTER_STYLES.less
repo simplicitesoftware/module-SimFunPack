@@ -7,13 +7,10 @@
     pointer-events: none;
     background: #111;
     > .shatter-piece {
+        /* box of the piece (visible part) set by the script, the page inside is shifted to its place */
         position: absolute;
-        inset: 0;
         overflow: hidden;
         background-color: var(--bs-body-bg);
-
-        /* containing block of the fixed elements of the clone: they fall with their shard */
-        transform: translateY(0);
         transition: transform var(--fx-duration, 0.7s) cubic-bezier(0.55, 0, 0.9, 0.5);
         &.fallen {
             /* pushed away from the impact, far enough for the large outer shards once rotated */
@@ -21,29 +18,21 @@
         }
     }
 
-    /* cracks drawn from the impact, hidden when the shards fall */
+    /* cracks drawn from the impact (canvas, colors set by the script), hidden when the shards fall */
     > .shatter-cracks {
         position: absolute;
         inset: 0;
         width: 100%;
         height: 100%;
-        fill: none;
-        stroke: rgb(255 255 255 / 85%);
-        stroke-width: 1.5;
-        stroke-linejoin: bevel;
-        filter: drop-shadow(0 0 1px rgb(0 0 0 / 80%));
         transition: opacity 0.4s;
-        > path {
-            stroke-dasharray: 1;
-            stroke-dashoffset: 1;
-            animation: shatter-crack 0.35s ease-out forwards;
-        }
     }
     &.falling > .shatter-cracks {
         opacity: 0;
     }
 }
 
-@keyframes shatter-crack {
-    to { stroke-dashoffset: 0; }
+/* Backdrop of a dialog opened during the effect (e.g. progress of the clear cache): transparent, not over the pieces
+   (it still blocks the page behind the dialog) */
+.shatter-fx ~ .modal-backdrop {
+    opacity: 0 !important;
 }
