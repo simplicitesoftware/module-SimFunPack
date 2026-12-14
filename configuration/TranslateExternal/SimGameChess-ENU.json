@@ -1,9 +1,6 @@
 {
  "tsl_object": {
   "object": "ObjectExternal",
-  "label": "External object",
-  "userkeylabel": "SimGameChess",
-  "icon": "img/system/external_object",
   "item": {"obe_name": "SimGameChess"}
  },
  "tsl_lang": "ENU",

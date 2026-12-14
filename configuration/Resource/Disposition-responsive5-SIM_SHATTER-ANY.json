@@ -1,9 +1,6 @@
 {
  "res_object": {
   "object": "Disposition",
-  "label": "Disposition",
-  "userkeylabel": "responsive5",
-  "icon": "img/system/disposition",
   "item": {"dis_code": "responsive5"}
  },
  "res_type": "JS",

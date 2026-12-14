@@ -4,6 +4,7 @@ import java.lang.reflect.InvocationTargetException;
 
 import org.json.JSONObject;
 
+import com.simplicite.util.*;
 import com.simplicite.util.exceptions.*;
 import com.simplicite.util.tools.*;
 
@@ -23,7 +24,7 @@ public class SimGameChess extends com.simplicite.webapp.services.RESTServiceExte
         try {
             Class.forName(BOOK_CLASS).getMethod("init").invoke(null);
         } catch (ReflectiveOperationException e) {
-            // chess engine not on the classpath - ignored here, get() reports it
+            AppLog.error("ReflectiveOperationException", e, null);
         }
     }
 

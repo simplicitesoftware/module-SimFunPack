@@ -161,7 +161,7 @@ erDiagram
 ## System parameters
 
 ```yaml
-SIM_EASTER_EGGS: "{  \"invaders\": \"devmode\",  \"gambit\": \"devmode\",  \"2048\": \"devmode\",  \"shatter\": \"devmode\" }"  # LFL — Use `true` or `"devmode"` to activate the easter egg.
+SIM_EASTER_EGGS: "{  \"invaders\": \"devmode\",  \"gambit\": \"devmode\",  \"2048\": \"devmode\",  \"shatter\": \"evmode\" }"  # LFL — Use `true` or `"devmode"` to activate the easter egg.
 ```
 
 ## Shared Code
